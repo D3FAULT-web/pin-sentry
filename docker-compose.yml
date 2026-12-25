@@ -1,0 +1,16 @@
+services:
+  monitor:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "cli.py", "status"]
+      interval: 30s
+      timeout: 6s
+      retries: 3

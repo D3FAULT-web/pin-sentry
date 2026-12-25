@@ -1,0 +1,12 @@
+<div class="grid md:grid-cols-2 gap-4 mb-6"><article>
+<p class="uppercase tracking-widest text-cyan-300">{{ r.mode }} / release gate</p>
+<h2 class="text-5xl font-bold my-5 {{ 'text-emerald-300' if r.status=='pass' else 'text-amber-300' }}">{{ r.status|upper }}</h2>
+{% if r.status=='error' %}Verification incomplete. Check the mounted inputs and baseline.{% else %}
+<p>{{ r.files }} scanned files · {{ r.total }} findings</p>{% endif %}
+<p class="text-slate-400 text-sm mt-2">Last check {{ r.checked }}</p></article>
+<article><h2>Findings by rule</h2><canvas data-counts='{{ r.counts|tojson }}'></canvas></article></div>
+<article><h2 class="text-xl font-semibold">Review queue</h2>
+<p class="text-slate-400 text-sm py-2">Showing up to 200 findings. File numbers apply to this scan only. Use the CLI for paths.</p>
+<table class="w-full"><thead><tr><th>File</th><th>Rule</th><th>Line</th></tr></thead><tbody>
+{% for f in r.findings %}<tr data-rule="{{ f.rule }}"><td>{{ f.file }}</td><td>{{ f.rule }}</td><td>{{ f.line or 'Whole file' }}</td></tr>{% endfor %}
+</tbody></table></article>

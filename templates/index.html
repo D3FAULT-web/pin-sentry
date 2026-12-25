@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pin Sentry · Release monitor</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>body{background:#07111f;color:#dce8fc;font:16px system-ui;margin:auto;max-width:1050px;padding:5vw}button,select{background:#152942;color:white;padding:8px}article{border:1px solid #274056;border-radius:16px;padding:22px}td,th{padding:10px;text-align:left;border-bottom:1px solid #24364c}</style>
+</head><body class="mx-auto">
+<header class="flex justify-between items-center mb-10"><h1 class="font-bold text-3xl">Pin Sentry</h1><a class="text-cyan-300" href="/api/report">View JSON ↗</a></header>
+<div class="flex justify-between mb-4"><label>Show <select id="rule" onchange="filterRows()"><option value="">All findings</option><option>secret</option><option>pin</option><option>duplicate</option><option>added</option><option>changed</option><option>removed</option></select></label>
+<button hx-get="/panel" hx-target="#panel">Refresh now</button></div>
+<p id="warning" role="alert" class="text-amber-300"></p>
+<main id="panel" hx-get="/panel" hx-trigger="every 5s">{% include 'panel.html' %}</main>
+<script>
+let chart;
+function filterRows(){
+ const rule=document.querySelector('#rule').value;
+ document.querySelectorAll('[data-rule]').forEach(row=>row.hidden=!!rule && rule!==row.dataset.rule)
+}
+function draw(){
+ filterRows();
+ const canvas=document.querySelector('canvas');
+ if(chart) chart.destroy();
+ if(!canvas || !window.Chart) return;
+ const counts=JSON.parse(canvas.dataset.counts);
+ chart=new Chart(canvas,{type:'bar',data:{labels:Object.keys(counts),datasets:[{data:Object.values(counts),backgroundColor:'#49e1ce',borderRadius:5}]},options:{animation:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0,color:'#bdd2e8'}},x:{ticks:{color:'#bdd2e8'}}}}})
+}
+document.body.addEventListener('htmx:afterSwap',draw);
+document.body.addEventListener('htmx:afterRequest',e=>document.querySelector('#warning').textContent=e.detail.successful?'':'Refresh failed. Displayed data may be stale.');
+if(!window.htmx)document.querySelector('#warning').textContent='Live refresh unavailable. Reload for a new report.';
+draw()
+</script></body></html>

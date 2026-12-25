@@ -1,0 +1,7 @@
+services:
+  monitor:
+    environment:
+      MODE: live
+    volumes:
+      - ./input:/input:ro
+      - ./baseline.json:/policy.json:ro
